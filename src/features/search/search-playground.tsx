@@ -27,7 +27,7 @@ const K_OPTIONS = [3, 5, 8, 10, 20] as const;
 const COLUMN_ORDER: readonly SearchMode[] = ["keyword", "vector", "hybrid"];
 
 const MODE_INFO: Record<SearchMode, { title: string; description: string }> = {
-  keyword: { title: "Keyword", description: "Full-text match, ranked by ts_rank_cd" },
+  keyword: { title: "Keyword", description: "Full-text match, rare terms weighted higher" },
   vector: { title: "Vector", description: "Embedding similarity, ranked by cosine" },
   hybrid: { title: "Hybrid", description: "Reciprocal rank fusion of keyword and vector" },
 };

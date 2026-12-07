@@ -40,7 +40,7 @@ test("ask tab with a cited answer", async ({ page, request }) => {
   await page.mouse.move(0, 0);
   await page.evaluate(() => window.scrollTo(0, 0));
 
-  await page.screenshot({ path: join(outputDir, "ask.png") });
+  await page.screenshot({ path: join(outputDir, "ask.png"), animations: "disabled" });
 });
 
 test("search tab comparing retrieval modes", async ({ page, request }) => {
@@ -60,5 +60,5 @@ test("search tab comparing retrieval modes", async ({ page, request }) => {
   }
   await page.mouse.move(0, 0);
 
-  await page.screenshot({ path: join(outputDir, "search.png") });
+  await page.screenshot({ path: join(outputDir, "search.png"), animations: "disabled" });
 });

@@ -79,7 +79,8 @@ export function formatDuration(milliseconds: number): string {
 
 /**
  * Scores are not comparable across modes: RRF scores (hybrid) are small fractions,
- * cosine similarity is 0..1 and ts_rank_cd is unbounded. Precision is chosen per mode.
+ * cosine similarity is 0..1 and the keyword score (a sum of term IDFs) is unbounded.
+ * Precision is chosen per mode.
  */
 export function formatScore(mode: SearchMode, score: number): string {
   return score.toFixed(mode === "hybrid" ? 4 : 3);
@@ -88,5 +89,5 @@ export function formatScore(mode: SearchMode, score: number): string {
 export const SCORE_LABELS: Record<SearchMode, string> = {
   hybrid: "RRF",
   vector: "cosine",
-  keyword: "ts_rank_cd",
+  keyword: "IDF",
 };
