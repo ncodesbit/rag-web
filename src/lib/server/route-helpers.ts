@@ -1,5 +1,5 @@
 import "server-only";
-import { z } from "zod";
+import type { z } from "zod";
 import { ApiError, ERROR_CODES, isAbortError, isApiError } from "@/lib/api/errors";
 import { IdSchema } from "@/lib/api/schemas";
 
@@ -86,14 +86,18 @@ export async function parseJsonBody<S extends z.ZodType>(
   }
   const result = schema.safeParse(body);
   if (!result.success) {
+    const details = result.error.issues.map((issue) => ({
+      path: issue.path.join("."),
+      message: issue.message,
+    }));
     throw new ApiError({
       status: 422,
       code: ERROR_CODES.validationError,
-      message: z.prettifyError(result.error),
-      details: result.error.issues.map((issue) => ({
-        path: issue.path.join("."),
-        message: issue.message,
-      })),
+      // One readable line for the UI; `details` keeps the structured issues.
+      message: details
+        .map(({ path, message }) => (path ? `${path}: ${message}` : message))
+        .join("; "),
+      details,
     });
   }
   return result.data;

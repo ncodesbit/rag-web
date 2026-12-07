@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/api/errors";
-import { errorResponse, handler, resolveRequestId } from "./route-helpers";
+import { z } from "zod";
+import { errorResponse, handler, parseJsonBody, resolveRequestId } from "./route-helpers";
 
 const request = (headers: Record<string, string> = {}) =>
   new Request("http://localhost/api/x", { headers });
@@ -71,5 +72,42 @@ describe("handler", () => {
     );
     expect(response.status).toBe(499);
     expect(consoleError).not.toHaveBeenCalled();
+  });
+});
+
+describe("parseJsonBody", () => {
+  const schema = z.object({ query: z.string().min(1), k: z.number().int().max(50) });
+  const post = (body: string) =>
+    new Request("http://localhost/api/x", {
+      method: "POST",
+      body,
+      headers: { "content-type": "application/json" },
+    });
+
+  it("returns the parsed body", async () => {
+    await expect(parseJsonBody(post('{"query":"q","k":3}'), schema)).resolves.toEqual({
+      query: "q",
+      k: 3,
+    });
+  });
+
+  it("reports every issue on one readable line, with structured details", async () => {
+    const error = await parseJsonBody(post('{"query":"","k":99}'), schema).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({ status: 422, code: "validation_error" });
+    const { message, details } = error as ApiError;
+    expect(message).toMatch(/^query: .+; k: .+$/);
+    expect(message).not.toContain("\n");
+    expect(details).toEqual([
+      { path: "query", message: expect.any(String) },
+      { path: "k", message: expect.any(String) },
+    ]);
+  });
+
+  it("rejects a body that is not JSON", async () => {
+    await expect(parseJsonBody(post("{"), schema)).rejects.toMatchObject({
+      status: 422,
+      message: "Request body must be valid JSON",
+    });
   });
 });
